@@ -187,6 +187,10 @@ function fmtSize(bytes){
   if(bytes < 1024*1024) return (bytes/1024).toFixed(1)+" KB";
   return (bytes/1024/1024).toFixed(2)+" MB";
 }
-function getPwd(){ return localStorage.getItem(PWD_KEY) || ADMIN_PWD; }
+function getPwdHash(){ try{ localStorage.removeItem("benyia_admin_pwd"); }catch(e){} return localStorage.getItem(PWD_KEY) || ADMIN_PWD_HASH; }
+async function hashPwd(p){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("benyia-admin:" + p));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+}
 function getStoredToken(){ return (localStorage.getItem(TOKEN_KEY)||"").trim(); }
 

@@ -522,11 +522,12 @@ function mpRequestMini(){
   else setTimeout(run, 50);
 }
 function mpMiniShouldShow(){
-  /* 切到别的栏目，或者播放器卡片滚出屏幕，就弹迷你条 */
-  if(typeof currentTab === "function" && currentTab() !== "home") return true;
+  /* 未播放时不主动弹出，避免首屏挡住侧栏和卡片；播放中且侧栏播放器滚出屏幕时再显示 */
+  if(!mpIsPlaying()) return false;
   var card = mpEl("mpCard");
   if(!card || !card.getBoundingClientRect) return false;
   var r = card.getBoundingClientRect();
+  if(r.width === 0 && r.height === 0) return true;
   var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
   return r.bottom < 90 || r.top > vh - 40;
 }

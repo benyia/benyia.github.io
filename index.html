@@ -80,7 +80,7 @@ window.__dataPromise = (function(){ try { return fetch("data.json"); } catch(e) 
 <link rel="stylesheet" href="css/site/04-pages.css?v=20261206">
 <link rel="stylesheet" href="css/site/05-home.css?v=20261206">
 <link rel="stylesheet" href="css/site/06-refine.css?v=20261206">
-<link rel="stylesheet" href="css/site/07-atmosphere.css?v=20261206">
+<link rel="stylesheet" href="css/site/07-atmosphere.css?v=20261208">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -175,6 +175,14 @@ window.__dataPromise = (function(){ try { return fetch("data.json"); } catch(e) 
   <!-- Left Column -->
   <div class="left-col">
     <h2 class="sr-only">站点信息</h2>
+    <!-- 打开文章时：左侧栏只保留粘性文章目录 -->
+    <div class="rail-sticky">
+      <!-- 文章目录 -->
+      <div class="side-card toc-card" id="tocCard" style="display:none">
+        <h3>📑 文章目录</h3>
+        <div class="toc-card-list" id="tocCardList"></div>
+      </div>
+    </div>
     <!-- 个人介绍：大头像 + 简介 + 小图标行 + 一行统计 -->
     <div class="side-card profile lc-profile">
       <div class="avatar" id="profileAvatar">思</div>
@@ -537,14 +545,6 @@ window.__dataPromise = (function(){ try { return fetch("data.json"); } catch(e) 
     <div class="side-card" id="statCard">
       <h3>站点统计</h3>
       <div class="stat-list" id="statList"></div>
-    </div>
-    <!-- 打开文章时这一块整块粘住：目录在最上面，一直跟着文章走 -->
-    <div class="rail-sticky">
-      <!-- 文章目录 -->
-      <div class="side-card toc-card" id="tocCard" style="display:none">
-        <h3>📑 文章目录</h3>
-        <div class="toc-card-list" id="tocCardList"></div>
-      </div>
     </div>
   </div>
 </main>

@@ -180,12 +180,25 @@ html[data-theme="dark"] .topnav .nav-search .icon{opacity:.9 !important}
   grid-template-columns:244px minmax(0,1fr) 292px !important;
 }
 .left-col,.right-col{gap:18px}
-/* 点进文章详情时收起左栏，专注阅读 + 右侧信息与目录 */
-body.article-open .main{
-  max-width:1180px !important;
-  grid-template-columns:minmax(0,1fr) 300px !important;
+/* ---------- 文章详情页：只保留「左目录 + 中正文 + 右基本信息」，其余全部隐藏 ---------- */
+body.article-open .left-col > *:not(.rail-sticky),
+body.article-open .right-col > *:not(#sideInfoCard){
+  display:none !important;
 }
-body.article-open .left-col{display:none}
+body.article-open.toc-on .main{
+  max-width:1380px !important;
+  grid-template-columns:244px minmax(0,1fr) 280px !important;
+}
+body.article-open.toc-on .left-col{display:flex !important}
+/* 无标题/无目录的文章自动收起左栏，居中展示「正文 + 右基本信息」 */
+body.article-open:not(.toc-on) .main{
+  max-width:1120px !important;
+  grid-template-columns:minmax(0,1fr) 280px !important;
+}
+body.article-open:not(.toc-on) .left-col{display:none !important}
+@media(min-width:1025px){
+  body.article-open #sideInfoCard{position:sticky;top:78px}
+}
 
 /* ---------- 统一磨砂玻璃卡片表面 ---------- */
 .side-card,
@@ -358,7 +371,9 @@ html[data-theme="dark"] .profile .avatar{border-color:rgba(13,24,31,.94)}
 }
 @media(max-width:1024px){
   .main{grid-template-columns:1fr 1fr !important;gap:18px !important}
-  body.article-open .main{grid-template-columns:1fr !important}
+  body.article-open .main,
+  body.article-open.toc-on .main,
+  body.article-open:not(.toc-on) .main{grid-template-columns:1fr !important}
   .center-col{grid-column:1 / -1;order:-1}
   .left-col,.right-col{flex-direction:column;flex-wrap:nowrap}
   .left-col>.side-card,.right-col>.side-card{flex:0 0 auto}

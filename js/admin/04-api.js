@@ -122,9 +122,11 @@ function applyAdminFavicon(sc){
   apple.href = href;
   head.appendChild(apple);
 }
-function login(){
+async function login(){
   var p = $("pwdInput").value;
-  if(p === getPwd()){
+  var ok = false;
+  try{ ok = (await hashPwd(p)) === getPwdHash(); }catch(e){ showToast("浏览器不支持加密校验，请用 https 或 localhost 打开后台", "error"); return; }
+  if(ok){
     try{
       if($("keepLogin") && $("keepLogin").checked) localStorage.setItem("benyia_logged","1");
       else sessionStorage.setItem("benyia_logged","1");
@@ -137,18 +139,18 @@ function login(){
   }
 }
 function forgotPwd(){
-  showToast("密码保存在你本浏览器里；忘记可在代码里把 ADMIN_PWD 改回默认值，或清除浏览器数据", "info");
+  showToast("改过的密码只存在本浏览器里；清除浏览器数据后会恢复成代码里 ADMIN_PWD_HASH 对应的默认密码", "info");
 }
 function logout(){
   try{ sessionStorage.removeItem("benyia_logged"); localStorage.removeItem("benyia_logged"); }catch(e){}
   location.reload();
 }
-function changePwd(){
+async function changePwd(){
   const a=$("pwdNew").value, b=$("pwdNew2").value;
   const st=$("pwdStatus");
   if(!a || a.length<4){ st.className="status-msg err"; st.textContent="密码至少 4 位"; return; }
   if(a!==b){ st.className="status-msg err"; st.textContent="两次输入不一致"; return; }
-  localStorage.setItem(PWD_KEY, a);
+  localStorage.setItem(PWD_KEY, await hashPwd(a));
   $("pwdNew").value=""; $("pwdNew2").value="";
   st.className="status-msg ok"; st.textContent="✅ 密码已修改（保存在本浏览器）";
 }
@@ -354,6 +356,13 @@ async function saveData(action){
     const latest = (await readRemoteData()).data;
     for(const k in latest){ if(blogData[k]===undefined) blogData[k] = latest[k]; }
   }catch(e){}
+
+  /* 隐私保护：名单里的身份证、电话、邮箱、生日、住址永远不写进公开的 data.json */
+  (blogData.roster || []).forEach(function(r){
+    ["idCard", "phone", "email", "birthday", "homeAddress"].forEach(function(k){ delete r[k]; });
+  });
+  if(blogData.rosterConfig) blogData.rosterConfig.showSensitive = false;
+  if(blogData.siteConfig) blogData.siteConfig.loginHint = "";
 
   const body = JSON.stringify(blogData, null, 2);
   /* 用 TextEncoder + 分块避免超大字符串把 btoa 撑爆 */

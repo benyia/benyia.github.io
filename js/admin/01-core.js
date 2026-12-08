@@ -10,8 +10,11 @@ const FILES_DIR = "files";
 const GH_API_BASE = "https://github-api-proxy.s3069988193.workers.dev";
   
 /* 默认管理密码（仅首次使用；可在站点设置里修改，改后的密码存在本浏览器） */
-const ADMIN_PWD = "syj3008338";
-const PWD_KEY = "benyia_admin_pwd";
+/* 后台密码只存 SHA-256 哈希（加盐前缀 "benyia-admin:"），源码里不再出现明文。
+   改默认密码：node -e "console.log(require('crypto').createHash('sha256').update('benyia-admin:'+'新密码').digest('hex'))"
+   注意：这只是挡住随手打开后台的人，真正能改网站的是 GitHub Token。 */
+const ADMIN_PWD_HASH = "09b6168353ebac09d2736f4cc129eccb35415d14f577075ee7584ae8887a386a";
+const PWD_KEY = "benyia_admin_pwd_hash";
 const TOKEN_KEY = "benyia_gh_token";
 /* 刚保存过的时间戳：前台看到这个标记就绕过 Pages 的 CDN 缓存直接读 API */
 const FRESH_KEY = "benyia_data_fresh";

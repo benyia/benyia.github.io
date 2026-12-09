@@ -1693,6 +1693,14 @@
       "url": "https://www.deepseek.com/harness/",
       "files": [],
       "images": []
+    },
+    {
+      "icon": "https://res.oplist.org/logo/logo.svg",
+      "title": "OpenList",
+      "desc": "网盘存储聚合",
+      "url": "https://benyiapan.shares.zrok.io/",
+      "files": [],
+      "images": []
     }
   ],
   "ledger": [
@@ -1941,6 +1949,10 @@
     }
   ],
   "logs": [
+    {
+      "time": "2026-12-09 13:26",
+      "action": "添加生活服务：OpenList"
+    },
     {
       "time": "2026-12-09 11:08",
       "action": "发布通知：termux下载"
@@ -2336,10 +2348,6 @@
     {
       "time": "2026-10-04 17:04",
       "action": "删除导师记录"
-    },
-    {
-      "time": "2026-10-04 17:03",
-      "action": "添加导师指导记录"
     }
   ],
   "categories": [

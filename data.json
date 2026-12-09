@@ -1433,6 +1433,18 @@
       "images": [],
       "files": [],
       "time": "2026-11-25 21:48"
+    },
+    {
+      "title": "termux下载",
+      "source": "",
+      "date": "2026-12-09",
+      "level": "normal",
+      "content": "https://github.com/termux/termux-app/releases/download/v0.119.0-beta.3/termux-app_v0.119.0-beta.3+apt-android-7-github-debug_universal.apk",
+      "contentIsHTML": true,
+      "tags": [],
+      "images": [],
+      "files": [],
+      "time": "2026-12-09 11:08"
     }
   ],
   "classItems": [
@@ -1930,6 +1942,10 @@
   ],
   "logs": [
     {
+      "time": "2026-12-09 11:08",
+      "action": "发布通知：termux下载"
+    },
+    {
       "time": "2026-12-09 11:04",
       "action": "写日记：下载"
     },
@@ -2324,10 +2340,6 @@
     {
       "time": "2026-10-04 17:03",
       "action": "添加导师指导记录"
-    },
-    {
-      "time": "2026-10-02 22:54",
-      "action": "名单字段可见性：phone 隐藏"
     }
   ],
   "categories": [

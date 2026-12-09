@@ -1894,6 +1894,16 @@
         }
       ],
       "time": "2026-11-19 21:41"
+    },
+    {
+      "date": "2026-12-09",
+      "title": "下载",
+      "content": "https://github.com/termux/termux-app/releases/download/v0.119.0-beta.3/termux-app_v0.119.0-beta.3+apt-android-7-github-debug_universal.apk",
+      "contentIsHTML": true,
+      "tags": [],
+      "images": [],
+      "media": [],
+      "time": "2026-12-09 11:04"
     }
   ],
   "advisor": [
@@ -1919,6 +1929,10 @@
     }
   ],
   "logs": [
+    {
+      "time": "2026-12-09 11:04",
+      "action": "写日记：下载"
+    },
     {
       "time": "2026-11-25 21:48",
       "action": "发布通知：学校举办“科技拓域 研思致远”教师科研能力提升系列活动——面向新提纲的高水平国家自然科学基金申请书撰写方法"
@@ -2314,10 +2328,6 @@
     {
       "time": "2026-10-02 22:54",
       "action": "名单字段可见性：phone 隐藏"
-    },
-    {
-      "time": "2026-10-02 22:54",
-      "action": "名单：前台显示"
     }
   ],
   "categories": [

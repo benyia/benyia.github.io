@@ -1507,6 +1507,18 @@
       "images": [],
       "files": [],
       "time": "2026-12-09 13:33"
+    },
+    {
+      "title": "OpenList 远程访问配置全过程记录",
+      "source": "gemini",
+      "date": "2026-12-09",
+      "level": "normal",
+      "content": "# OpenList 远程访问配置全过程记录\n\n> 日期：2026-12-09  \n> 目标：将本地运行的 OpenList（`http://127.0.0.1:5244/@s/spUZK08e`）暴露到公网，让其他设备通过固定 HTTPS 链接随时访问，且**无需购买服务器、无需实名认证、无需付费**。\n\n---\n\n## 一、需求分析与方案对比\n\n### 1. 现有条件\n- **本地服务**：Windows 电脑 `D:\\Oplist\\openlist.exe`（v4.2.10），挂载了：\n  - `/百度网盘`（BaiduNetdisk）\n  - `/蓝奏云`（Lanzou）\n  - `/夸克网盘`（Quark）\n  - `/本机百度同步`（本机存储：`D:\\BaiduSyncdisk`）\n  - `/Sut`（本机存储：`D:\\BaiduSyncdisk\\SUT`，分享链接 `/@s/spUZK08e`）\n- **现有域名**：`benyia.lovie.me`（免费二级域名平台 `lovie.me`，支持 `A/AAAA/CNAME/MX/TXT/SRV/CAA`，**不支持修改 NS 记录**，因此无法直接接入个人 Cloudflare 账号使用 Cloudflare Tunnel）。\n- **无云服务器**，不希望进行付费或实名认证。\n\n### 2. 排查过的各类方案结论\n| 方案 | 可行性 | 说明 |\n| --- | --- | --- |\n| GitHub Pages / Codespaces | ❌ 不行 | Pages 仅支持静态页面；Codespaces 闲置 30 分钟自动休眠。 |\n| OpenFrp / ChmlFrp（国内 FRP） | ⚠️ 需实名 | 需要实名认证（部分有认证费），放弃。 |\n| FreeFRP / Cloudflare Tunnel / Tailscale / Ngrok / Pinggy | ❌ 网络受限 | 在当前网络环境下测试均超时或被阻断。 |\n| **zrok2（OpenZiti 开源项目）** | ✅ **最终采用** | **完全免费、免实名、免费用**；实测国内直连畅通；支持申请**永久固定 HTTPS 域名**（`https://benyiapan.shares.zrok.io`）。 |\n\n---\n\n## 二、闲置安卓手机方案（vivo Y31s）与放弃原因\n\n最初尝试利用闲置安卓手机（vivo Y31s，Android 11，arm64-v8a，剩余 88GB）实现 24 小时在线：\n1. 在 Windows 安装官方 `Android Platform Tools (adb)`，通过 USB 调试连接手机。\n2. 在手机 Termux 中切换清华源，安装并启动 `openssh`，建立免密 USB SSH 连接（`adb forward tcp:8022 tcp:8022`）。\n3. 在手机 Termux 安装官方 `OpenList v4.2.10 (android-arm64)`，并迁移了电脑 `D:\\Oplist\\data` 数据库与配置。\n4. 在手机 Termux 安装原生 `zrok2`，注册并激活免费账号，成功申请永久域名 **`https://benyiapan.shares.zrok.io`**。\n\n**遇到的问题**：\n- 分享链接 `/@s/spUZK08e` 指向的 `/Sut` 是电脑本地文件夹 `D:\\BaiduSyncdisk\\SUT`（百度网盘独立的「同步空间」，OpenList 的「百度网盘」驱动仅能读取「我的网盘」，无法读取「同步空间」）。\n- 若要手机 24 小时访问本地目录，必须通过百度「自动备份」或 Syncthing 将文件同步到云端或手机本地。\n- 最终决定采用更省心的方案：**直接在电脑上运行 `zrok2` 并配置开机静默自启动**——电脑一开机即可直接访问本地文件与所有网盘，零拷贝、零维护。\n\n---\n\n## 三、最终落地方案（Windows 电脑开机静默自启）\n\n### 1. 永久访问地址\n- **主站地址**：https://benyiapan.shares.zrok.io\n- **分享链接**：https://benyiapan.shares.zrok.io/@s/spUZK08e\n\n> 💡 免费版 `zrok` 访客**首次**在浏览器打开时可能会看到确认提示页，点击 **Visit Site** 即可进入（浏览器会记住，后续无需重复点击）。\n\n### 2. 已部署的文件（位于 `D:\\Oplist`）\n- `D:\\Oplist\\openlist.exe`：OpenList 主程序（v4.2.10）\n- `D:\\Oplist\\zrok2.exe`：zrok v2.0.11 Windows 客户端（已通过 `zrok2.exe enable` 激活账号并绑定永久域名 `benyiapan.shares.zrok.io`）\n- `D:\\Oplist\\keepalive_zrok.ps1`：后台守护脚本\n  - 检查 `openlist.exe` 是否运行，未运行则自动拉起；\n  - 启动 `zrok2.exe share public -n public:benyiapan --headless http://127.0.0.1:5244`；\n  - 若网络波动断开，10 秒后自动重连。\n- `D:\\Oplist\\start_openlist_zrok.vbs`：无黑框静默启动器\n- `%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\OpenList-Zrok.vbs`：开机自启项（登录 Windows 后 10 秒内自动静默上线）\n\n### 3. 日常维护与排错命令\n- **手动重启穿透**：双击 `D:\\Oplist\\start_openlist_zrok.vbs`\n- **查看穿透日志**：查看 `D:\\Oplist\\zrok_out.log` 与 `D:\\Oplist\\zrok_err.log`\n- **查看已绑定的永久域名**：\n  ```powershell\n  D:\\Oplist\\zrok2.exe list names\n  ```\n- **如需停用开机自启**：删除 `%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\OpenList-Zrok.vbs`\n\n---\n\n## 四、UU 远程（GameViewer）静默自启动说明\n\n- **后台服务**：`GameViewerService`（已设置为 `Automatic` 开机自动运行）\n- **自启动项**：注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` 中的 `GameViewer` 已配置为：\n  ```text\n  \"D:\\GameViewer\\GameViewer.exe\" --auto-run\n  ```\n- 如需开机时完全不弹窗（直接缩进系统托盘），可在 UU 远程客户端内确认开启「开机自启动」并保持最小化到托盘；若仍会弹出主窗口，可通过后台启动脚本或在启动后自动隐藏主窗口处理。",
+      "contentIsHTML": false,
+      "tags": [],
+      "images": [],
+      "files": [],
+      "time": "2026-12-09 13:37"
     }
   ],
   "classItems": [
@@ -2012,6 +2024,10 @@
   ],
   "logs": [
     {
+      "time": "2026-12-09 13:37",
+      "action": "发布通知：OpenList 远程访问配置全过程记录"
+    },
+    {
       "time": "2026-12-09 13:33",
       "action": "发布通知：从一行 print() 走到反向传播"
     },
@@ -2406,10 +2422,6 @@
     {
       "time": "2026-10-06 11:26",
       "action": "添加班级事务：运筹学最优学习顺序"
-    },
-    {
-      "time": "2026-10-06 11:20",
-      "action": "添加班级事务：运筹学期末突击 · 计算题模板手册"
     }
   ],
   "categories": [
